@@ -13,7 +13,7 @@
         - Report Info: Core Scans (e.g., eFAST, ELS) -> Goal: Organize/Explore -> Viz: Tabbed content within expandable cards -> Interaction: Click card to expand, click tab to switch views -> Justification: Manages complex information within a clean UI, mimicking the workflow of performing a scan.
         - Report Info: Nerve Block Anatomy (e.g., Femoral NAVEL) -> Goal: Relationships/Inform -> Viz: Diagrams using styled HTML/CSS divs -> Interaction: Static visual aid -> Justification: Clarifies spatial relationships of anatomical structures far better than text alone.
         - Report Info: General Text (Artefacts, Principles) -> Goal: Organize -> Viz: Accordion (details/summary tags) -> Interaction: Click to expand/collapse -> Justification: Hides supplementary text by default, allowing users to focus on primary content and explore details as needed.
-        - New Feature: LA Dose Calculator -> Goal: Utility/Safety -> Viz: Interactive Form -> Interaction: User input triggers calculation -> Justification: Adds a practical, high-yield clinical tool directly relevant to the nerve block section.
+        - Local anaesthetic maximum doses -> Goal: Inform -> Viz: Reference table (per kg and absolute maximum; no patient calculation, Jan 2027)
     -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
@@ -63,13 +63,23 @@
         }
     </style>
     <link rel="stylesheet" href="tailwind.bundle.css">
+<style id="a11y-fixes">
+/* Accessibility: text contrast of at least 4.5:1 (WCAG 2.2 AA 1.4.3) */
+html .text-slate-500{color:#475569}
+html .text-slate-400{color:#475569}
+html .bg-yellow-500{color:#0f172a}
+html .bg-red-500{background-color:#dc2626}
+html .bg-blue-500{background-color:#2563eb}
+html .bg-slate-400{color:#0f172a}
+html .bg-slate-800 .text-slate-500,html .bg-slate-900 .text-slate-500,html .bg-slate-800 .text-slate-400,html .bg-slate-900 .text-slate-400{color:#cbd5e1}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
     <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
         <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                <div class="flex-shrink-0">
+                <div class="flex-shrink-0" style="display:flex;align-items:center;gap:10px"><img src="https://raw.githubusercontent.com/shakeymedic/wmem/main/emevidence_logo.png" alt="EM Evidence logo" width="40" height="40" style="height:40px;width:40px;flex-shrink:0;object-fit:contain" onerror="this.style.display='none'">
                     <h1 class="text-xl font-bold text-slate-700">Interactive POCUS Guide</h1>
                 </div>
                 <div class="hidden md:block">
@@ -269,43 +279,23 @@
             <p class="mb-8 text-slate-600">USGRA offers potent, opioid-sparing analgesia. Mastery of these techniques is a mark of a versatile modern practitioner. Always remember preparation (SOAP ME), sterile technique, and safe injection principles.</p>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 
-                <!-- LA Dose Calculator -->
+                <!-- Local anaesthetic maximum doses (reference table; no calculation for the patient) -->
                 <div class="bg-white p-6 rounded-lg section-card lg:col-span-3">
-                    <h3 class="font-bold text-lg mb-4">Safe Local Anaesthetic Dose Calculator</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                        <div>
-                            <div class="mb-4">
-                                <label for="weight-input" class="block text-sm font-medium text-slate-700">Patient Weight (kg)</label>
-                                <input type="number" id="weight-input" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="e.g., 70">
-                            </div>
-                            <fieldset class="mb-4">
-                                <legend class="text-sm font-medium text-slate-700">Anaesthetic</legend>
-                                <div class="mt-2 space-y-2">
-                                    <div class="flex items-center">
-                                        <input id="lido-plain" name="la-type" type="radio" value="lido_plain" class="h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500" checked>
-                                        <label for="lido-plain" class="ml-3 block text-sm text-slate-700">Lidocaine (Plain)</label>
-                                    </div>
-                                    <div class="flex items-center">
-                                        <input id="lido-adren" name="la-type" type="radio" value="lido_adren" class="h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500">
-                                        <label for="lido-adren" class="ml-3 block text-sm text-slate-700">Lidocaine with Adrenaline</label>
-                                    </div>
-                                    <div class="flex items-center">
-                                        <input id="bupi-plain" name="la-type" type="radio" value="bupi_plain" class="h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500">
-                                        <label for="bupi-plain" class="ml-3 block text-sm text-slate-700">Bupivacaine / Levobupivacaine</label>
-                                    </div>
-                                </div>
-                            </fieldset>
-                            <button id="calculate-la-btn" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Calculate</button>
-                        </div>
-                        <div class="bg-blue-50 p-4 rounded-lg">
-                             <h4 class="font-semibold text-slate-800 mb-2">Results:</h4>
-                             <div id="la-results-error" class="text-red-600 text-sm font-semibold hidden"></div>
-                             <div id="la-results-display">
-                                <p class="text-sm text-slate-500">Enter patient weight and select an anaesthetic to calculate maximum safe doses.</p>
-                             </div>
-                             <p class="text-xs text-slate-400 mt-4"><strong>Disclaimer:</strong> This is an estimation tool. Always consult the BNF or local trust guidelines. Clinical judgement is paramount.</p>
-                        </div>
+                    <h3 class="font-bold text-lg mb-4">Local Anaesthetic Maximum Doses</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-blue-50 text-slate-800">
+                                <tr><th class="p-2">Anaesthetic</th><th class="p-2">Maximum dose</th><th class="p-2">Absolute maximum</th><th class="p-2">Strength</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="p-2 font-semibold">Lidocaine (plain)</td><td class="p-2">3 mg/kg</td><td class="p-2">200 mg</td><td class="p-2">1% = 10 mg/mL; 2% = 20 mg/mL</td></tr>
+                                <tr><td class="p-2 font-semibold">Lidocaine with adrenaline</td><td class="p-2">7 mg/kg</td><td class="p-2">500 mg</td><td class="p-2">1% = 10 mg/mL; 2% = 20 mg/mL</td></tr>
+                                <tr><td class="p-2 font-semibold">Bupivacaine / levobupivacaine</td><td class="p-2">2 mg/kg</td><td class="p-2">150 mg (single dose)</td><td class="p-2">0.25% = 2.5 mg/mL; 0.5% = 5 mg/mL</td></tr>
+                            </tbody>
+                        </table>
                     </div>
+                    <p class="text-sm text-slate-600 mt-3">Work out the maximum for your patient yourself and have it checked: the lower of the mg/kg dose and the absolute maximum. Lidocaine: BNF. Bupivacaine: product information.</p>
+                    <p class="text-xs text-slate-500 mt-2">Educational reference only. This guide does not calculate doses for a patient. Always check the BNF or your local guideline.</p>
                 </div>
 
                 <!-- Femoral Block -->
@@ -533,61 +523,6 @@
                         display.classList.toggle('active', display.id === `probe-display-${targetProbe}`);
                     });
                 });
-            });
-
-            // LA Dose Calculator
-            const calculateBtn = document.getElementById('calculate-la-btn');
-            const weightInput = document.getElementById('weight-input');
-            const resultsDisplay = document.getElementById('la-results-display');
-            const errorDisplay = document.getElementById('la-results-error');
-
-            const laDoses = {
-                lido_plain: { dose: 3, name: 'Lidocaine (Plain)' },
-                lido_adren: { dose: 7, name: 'Lidocaine w/ Adrenaline' },
-                bupi_plain: { dose: 2, name: 'Bupivacaine / Levobupivacaine' }
-            };
-
-            calculateBtn.addEventListener('click', () => {
-                const weight = parseFloat(weightInput.value);
-                const selectedLaRadio = document.querySelector('input[name="la-type"]:checked');
-
-                if (!weight || weight <= 0) {
-                    errorDisplay.textContent = 'Please enter a valid patient weight.';
-                    errorDisplay.classList.remove('hidden');
-                    resultsDisplay.innerHTML = '';
-                    return;
-                }
-
-                if (!selectedLaRadio) {
-                    errorDisplay.textContent = 'Please select an anaesthetic.';
-                    errorDisplay.classList.remove('hidden');
-                    resultsDisplay.innerHTML = '';
-                    return;
-                }
-
-                errorDisplay.classList.add('hidden');
-                const laKey = selectedLaRadio.value;
-                const laInfo = laDoses[laKey];
-                const maxMg = (weight * laInfo.dose).toFixed(1);
-
-                let resultsHtml = `<p class="text-sm font-semibold text-slate-700">Max Dose for ${weight}kg patient:</p>`;
-                resultsHtml += `<p class="text-lg font-bold text-blue-600">${maxMg} mg</p>`;
-                resultsHtml += `<p class="text-sm font-semibold text-slate-700 mt-2">Max Volume (mL):</p><ul class="text-sm space-y-1 list-disc list-inside">`;
-
-                if (laKey.includes('lido')) {
-                    const vol1 = (maxMg / 10).toFixed(1); // 1% = 10 mg/mL
-                    const vol2 = (maxMg / 20).toFixed(1); // 2% = 20 mg/mL
-                    resultsHtml += `<li><strong>1% Solution:</strong> ${vol1} mL</li>`;
-                    resultsHtml += `<li><strong>2% Solution:</strong> ${vol2} mL</li>`;
-                } else { // bupi
-                    const vol025 = (maxMg / 2.5).toFixed(1); // 0.25% = 2.5 mg/mL
-                    const vol05 = (maxMg / 5).toFixed(1); // 0.5% = 5 mg/mL
-                    resultsHtml += `<li><strong>0.25% Solution:</strong> ${vol025} mL</li>`;
-                    resultsHtml += `<li><strong>0.5% Solution:</strong> ${vol05} mL</li>`;
-                }
-                
-                resultsHtml += `</ul>`;
-                resultsDisplay.innerHTML = resultsHtml;
             });
 
              // Nav link active state on scroll
